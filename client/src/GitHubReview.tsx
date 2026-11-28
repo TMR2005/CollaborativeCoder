@@ -41,6 +41,7 @@ import type {
 import { API_BASE_URL } from './config';
 import { FileTree } from './components/FileTree';
 import { applyRemoteCursorDecorations } from './utils/remoteCursors';
+import { getDisplayUsername } from './utils/guestName';
 
 const DEFAULT_README = '# GitHub Pair Debugging & PR Review\nImport a repository or Pull Request using the button above to start reviewing together.\n';
 
@@ -66,7 +67,7 @@ function GitHubReview() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
 
-  const username = localStorage.getItem('username') || 'Anonymous';
+  const username = useMemo(() => getDisplayUsername(), []);
 
   const [files, setFiles] = useState<RoomFile[]>([
     {

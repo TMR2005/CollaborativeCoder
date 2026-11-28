@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import io, { Socket } from 'socket.io-client';
 import MonacoEditor from '@monaco-editor/react';
@@ -21,6 +21,7 @@ import type * as Monaco from 'monaco-editor';
 import type { RoomData, Collaborator, ChatMessage, CodeResult, RemoteCursor } from './types';
 import { API_BASE_URL } from './config';
 import { applyRemoteCursorDecorations } from './utils/remoteCursors';
+import { getDisplayUsername } from './utils/guestName';
 
 const RUNNABLE_LANGUAGES = [
   { id: 'python', label: 'Python' },
@@ -56,7 +57,7 @@ function Editor() {
   const { roomId } = useParams<{ roomId: string }>();
   const navigate = useNavigate();
 
-  const username = localStorage.getItem('username') || 'Anonymous';
+  const username = useMemo(() => getDisplayUsername(), []);
 
   const [code, setCode] = useState(DEFAULT_SNIPPET);
   const [language, setLanguage] = useState('python');

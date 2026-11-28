@@ -1,232 +1,123 @@
-# Real-Time Collaborative Code Platform
+# CollaborativeCoder
 
-A full-stack, real-time collaborative code editor that allows multiple users to edit, run, and debug code simultaneously in a shared environment. Designed for technical interviews, pair programming, and competitive coding.
-
-![License](https://img.shields.io/badge/license-MIT-blue)
-
-
-[![Live Demo](https://img.shields.io/badge/demo-online-green.svg)](https://your-app-name.vercel.app) 
-![Project Status](https://img.shields.io/badge/status-active-success)
-
-> **Try it out here:** (https://collaborativecoder.vercel.app/)
-
-A full-stack, real-time collaborative code editor...
-
-## 🧐 The Problem
-
-Remote pair programming and technical interviews often suffer from "friction fatigue."
-1.  **Latency:** Screen sharing is laggy and blurs text.
-2.  **Passive Observation:** "Pass the keyboard" doesn't work remotely; usually, only one person can type while the other watches passively.
-3.  **Context Switching:** Users have to switch between a communication tool (Zoom/Slack) and a coding tool (IDE).
-4.  **State Loss:** Most simple web editors lose the code if the browser tab is refreshed or the internet connection blinks.
-
-## 💡 The Solution
-
-This platform provides a **synchronized, stateful, and executable** environment:
-* **Zero-Latency Collaboration:** Uses WebSockets to sync keystrokes instantly between clients.
-* **Presence Awareness:** Visualizes remote cursors and selections so users know exactly where their peers are working.
-* **Integrated Runtime:** A remote code execution engine (RCE) compiles and runs code (Python, C++, Java) on the server, broadcasting results to all users.
-* **Resilience:** Implements a "Hot Cache" architecture using Redis to recover state immediately upon reconnection.
+A real-time collaborative coding and GitHub Pull Request review platform. Built with **React + TypeScript + Monaco Editor**, **Node.js + Express + Socket.IO**, **Redis**, and **MongoDB**.
 
 ---
 
-## 🏗️ Architecture & Engineering Trade-offs
-### High-Level Architecture
+## Two Dedicated Workspaces
+
+1. **CP & Pair Programming (`/cp` → `/editor/:roomId`)**
+   - Distraction-free multiplayer Monaco editor (`JetBrains Mono`) for competitive programming, technical interviews, and algorithm pair sessions.
+   - Supports **Python, JavaScript, TypeScript, C++, C, Java, Go, and Rust** with `stdin`/`stdout` and execution metrics.
+   - Live collaborator avatars, colored remote cursors & text selections, and real-time room chat.
+
+2. **GitHub Pair Debugging & PR Reviews (`/github` → `/review/:roomId`)**
+   - Import any GitHub repository (`owner/repo`) or Pull Request URL directly into a shared review room.
+   - **Folder-wise File Explorer** with modified/added indicators.
+   - **Side-by-Side Diff View** (`Monaco DiffEditor`) and **Code View** toggle.
+   - **Clickable Review Notes**: Add line-level comments (`file:line`), resolve/reopen them in real time, and click any note's `file:line` to jump straight to that file and line.
+   - **Live Cursor & Hover Presence**: See each reviewer's colored cursor, selection, and active `file:line` in real time.
+   - **Export Pipeline**: Download `.patch` bundles or `.md` review reports locally, or export directly to a **GitHub Gist** or **PR Comment**.
+   - **1-Click Invite Links**: Share `/review/:roomId` or `/editor/:roomId` links (or paste a Room ID / link on `/cp` or `/github` to join).
+
+---
+
+## Architecture
 
 ```mermaid
 graph TD
-    A[React Client] -->|HTTP| API[Node.js API]
-    A -->|WebSocket| YJS[Yjs WebSocket Server]
-
-    API --> Redis[(Redis)]
+    Client[React + Monaco Client] -->|HTTP & Socket.IO| API[Node.js / Express API]
     API --> Mongo[(MongoDB)]
-
-    API --> Queue[Redis Job Queue]
-    Worker[Worker Service] --> Queue
-    Worker --> Redis
+    API -->|Enqueue Job| Queue[(Redis Queue)]
+    Worker[Execution Worker] -->|BLPOP| Queue
+    Worker -->|executeCode adapter| Provider[OneCompiler / Judge0 CE / JDoodle / Self-Hosted Piston]
+    Worker -->|Publish Result| PubSub[(Redis Pub/Sub)]
+    PubSub --> API
+    API -->|code_result| Client
 ```
-### 1\. Synchronization Strategy: **CRDTs with Yjs**
 
-**Decision:** We use **Conflict-Free Replicated Data Types (CRDTs)** via **Yjs** for real-time editor synchronization.
+### Pluggable Execution Adapter (`server/executors/index.js`)
+Since the public Piston API became whitelist-only in February 2026, `server/worker.js` delegates execution through a unified `executeCode({ sourceCode, language, input })` abstraction supporting:
 
-**Why CRDTs?**
+| Provider | Config (`EXECUTION_PROVIDER`) | Notes |
+| --- | --- | --- |
+| **OneCompiler API** | `onecompiler` | Drop-in hosted REST API (`ONECOMPILER_API_KEY`) |
+| **Judge0 CE** | `judge0` | Self-hosted CE or hosted endpoint (`JUDGE0_API_URL`) |
+| **JDoodle API** | `jdoodle` | Hosted REST API (`JDOODLE_CLIENT_ID`, `JDOODLE_CLIENT_SECRET`) |
+| **Self-Hosted Piston** | `piston` | Your own Piston instance (`PISTON_API_URL`) |
 
--   In collaborative editing, users may **edit the same document concurrently**, even at the same position.
+Set `EXECUTION_PROVIDER=auto` (or explicitly pick one) in `server/.env`.
 
--   CRDTs guarantee **eventual consistency** without requiring a central authority or locks.
-
--   Offline edits merge deterministically once the client reconnects.
-
-**Why Yjs?**
-
--   Proven, production-grade CRDT implementation
-
--   Efficient binary update protocol
-
--   Strong ecosystem support (Monaco bindings, awareness, persistence)
-
--   Deterministic merges with low overhead
-
-**Design Choice:**
-
--   Editor text is fully managed by **Yjs**
-
--   A dedicated **`y-websocket-server`** handles CRDT synchronization
-
--   The main backend does **not** participate in text merging, keeping concerns isolated and scalable
-
-* * * * *
-
-### 2\. State Management: The "Hot Cache" Pattern
-
-**Decision:** Use **Redis** for ephemeral, latency-sensitive state and **MongoDB** for durable persistence.
-
-**The Problem:**\
-Persisting every keystroke to MongoDB would overwhelm the database with high-frequency writes.
-
-**The Solution:**
-
-1.  **Real-time (Hot Path):**
-
-    -   Execution jobs, Pub/Sub events, and transient state are handled in **Redis**
-
-    -   Enables O(1) access and low-latency operations
-
-2.  **Hydration:**
-
-    -   On reconnect, clients restore state via Yjs sync and cached metadata
-
-    -   Prevents stale data after refresh or network drops
-
-3.  **Persistence (Cold Path):**
-
-    -   Explicit save actions flush snapshots to **MongoDB**
-
-    -   User history and room metadata are stored durably
-
-This separation keeps the system fast while remaining reliable.
-
-* * * * *
-
-### 3\. Remote Code Execution (RCE)
-
-**Decision:** Asynchronous execution via a **Redis-backed job queue**.
-
-**Execution Flow:**
-
--   The API server never executes code directly (avoids blocking the event loop)
-
--   Code execution requests are pushed to a **Redis Queue**
-
--   A separate **Worker process**:
-
-    -   Pulls jobs
-
-    -   Executes code in an isolated environment
-
-    -   Publishes results via Redis Pub/Sub
-
--   Results are broadcast back to clients in the room
-
-This design ensures scalability, isolation, and responsiveness.
-
-* * * * *
-
-🛠️ Tech Stack
---------------
-
-### Frontend
-
--   **React + TypeScript** --- Type-safe UI components
-
--   **Monaco Editor** --- VS Code--grade editing experience
-
--   **Yjs + y-websocket** --- CRDT-based collaboration and awareness
-
--   **Socket.io-client** --- Chat and execution events
-
--   **Tailwind CSS** --- Responsive UI styling
-
-### Backend
-
--   **Node.js & Express** --- REST API
-
--   **Socket.io** --- Chat, presence, execution status
-
--   **Redis** --- Queues, Pub/Sub, ephemeral state
-
--   **MongoDB** --- Persistent storage
-
--   **Worker Service** --- Isolated code execution
-
-* * * * *
-
-✨ Key Features
---------------
-
-1.  **CRDT-Based Multiplayer Editing** --- Conflict-free, real-time collaboration
-
-2.  **Live Cursors & Selections** --- User awareness powered by Yjs
-
-3.  **Live User List** --- Real-time presence updates
-
-4.  **Integrated Group Chat** --- Discuss logic inline
-
-5.  **Multi-Language Execution** --- Python, C++, Java, JavaScript
-
-6.  **Automatic Recovery** --- Safe reconnection after network drops
 ---
 
-## 🚀 Getting Started
+## Tech Stack
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS, Monaco Editor (`@monaco-editor/react`), Socket.IO Client, Lucide Icons
+- **Backend:** Node.js, Express 5, Socket.IO, Mongoose (MongoDB), ioredis (Redis Queue & Pub/Sub), Axios, JWT + bcryptjs
+
+---
+
+## Getting Started (Local Development)
 
 ### Prerequisites
-* Node.js (v18+)
-* Docker (Optional, for local Redis/Mongo)
-* Redis Server
-* MongoDB Instance
+- Node.js v18+
+- MongoDB running locally (or MongoDB Atlas URI)
+- Redis running locally
 
-### Installation
+### 1. Install Dependencies
+```bash
+cd server && npm install
+cd ../client && npm install
+```
 
-1.  **Clone the repo**
-    ```bash
-    git clone [https://github.com/TMR2005/CollaboraticveCoder.git](https://github.com/TMR2005/CollaborativeCoder.git)
-    cd collaborative-editor
-    ```
+### 2. Configure Environment Variables
+Copy the example env files and fill in your values:
+```bash
+cp server/.env.example server/.env
+cp client/.env.example client/.env
+```
 
-2.  **Install Dependencies**
-    ```bash
-    # Install server deps
-    cd server
-    npm install
+Key `server/.env` variables:
+```env
+PORT=5001
+MONGO_URL=mongodb://localhost:27017/collab-editor
+REDIS_URL=redis://localhost:6379
+JWT_SECRET=your-secret
 
-    # Install client deps
-    cd ../client
-    npm install
-    ```
+EXECUTION_PROVIDER=onecompiler
+ONECOMPILER_API_KEY=your-onecompiler-api-key
+```
 
-3.  **Environment Variables**
-    Create a `.env` file in the `server` directory:
-    ```env
-    PORT=5000
-    MONGO_URL=mongodb://localhost:27017/collab-editor
-    REDIS_URL=redis://localhost:6379
-    ```
+Key `client/.env` variable:
+```env
+VITE_API_URL=http://localhost:5001
+```
 
-4.  **Run the App**
-    ```bash
-    # Run Server (starts API + Socket + Worker)
-    cd server
-    npm run dev
+### 3. Run the Services
+Start the API, Worker, and Frontend in separate terminals:
+```bash
+# Terminal 1: API + Socket.IO server
+cd server && npm run dev
 
-    # Run Client
-    cd client
-    npm run dev
-    ```
+# Terminal 2: Code execution worker
+cd server && npm run worker
 
-## 🔮 Future Improvements
-* **Voice Chat:** Integrating WebRTC for in-app audio communication.
-* **Diff View:** Visualizing changes between saves.
-* **syntax Highlighting:** Better support for more languages.
+# Terminal 3: React frontend
+cd client && npm run dev
+```
 
-## 📄 License
-Distributed under the MIT License. See `LICENSE` for more information.
+---
+
+## Deploying on Render
+
+The repository includes a [`render.yaml`](render.yaml) Blueprint that provisions:
+1. **`collaborativecoder-api`** — Node.js Web Service (`rootDir: server`, `npm start`, `/health` check)
+2. **`collaborativecoder-worker`** — Node.js Background Worker (`rootDir: server`, `npm run worker`)
+3. **`collaborativecoder-redis`** — Managed Render Key Value (Redis)
+
+Connect the repo in Render as a Blueprint and set `MONGO_URL` (MongoDB Atlas) and `ONECOMPILER_API_KEY` (plus optional `GITHUB_TOKEN`) in the Render Dashboard. For the frontend (`client/`), deploy on Vercel/Render Static Site with `VITE_API_URL` pointing to your Render API URL.
+
+---
+
+## License
+Distributed under the MIT License.

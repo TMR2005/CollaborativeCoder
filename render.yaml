@@ -1,0 +1,38 @@
+services:
+  # 1. Node.js + Socket.IO API Web Service (includes embedded execution worker)
+  - type: web
+    name: collaborativecoder-api
+    runtime: node
+    rootDir: server
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: 5000
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGO_URL
+        sync: false # Set to your MongoDB Atlas connection string in Render Dashboard
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: collaborativecoder-redis
+          property: connectionString
+      - key: CLIENT_URL
+        sync: false # Set to your Vercel frontend URL (e.g. https://collaborativecoder.vercel.app)
+      - key: EXECUTION_PROVIDER
+        value: onecompiler
+      - key: ONECOMPILER_API_KEY
+        sync: false
+      - key: GITHUB_TOKEN
+        sync: false
+
+  # 2. Managed Render Key Value (Redis)
+  - type: keyvalue
+    name: collaborativecoder-redis
+    plan: free
+    ipAllowList: []

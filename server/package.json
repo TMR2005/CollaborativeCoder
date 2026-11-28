@@ -4,6 +4,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
+    "worker": "node worker.js",
     "dev": "nodemon index.js"
   },
   "keywords": [],
@@ -16,6 +17,7 @@
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
     "ioredis": "^5.8.2",
     "jsonwebtoken": "^9.0.3",
     "mongodb": "^7.0.0",

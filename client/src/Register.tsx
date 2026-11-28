@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Code2, Mail, Lock, User, AlertCircle, CheckCircle, UserPlus } from 'lucide-react';
+import { GitBranch, Mail, Lock, User, AlertCircle, CheckCircle, UserPlus } from 'lucide-react';
+import { API_BASE_URL } from './config';
 
 function Register() {
   const [username, setUsername] = useState('');
@@ -17,16 +18,16 @@ function Register() {
     setLoading(true);
 
     try {
-      await axios.post('https://collaborativecoderapi.onrender.com/auth/register', {
+      await axios.post(`${API_BASE_URL}/auth/register`, {
         username,
         email,
-        password
+        password,
       });
 
       navigate('/login', {
-        state: { message: 'Registration successful! Please sign in.' }
+        state: { message: 'Registration successful! Please sign in.' },
       });
-    } catch (err) {
+    } catch {
       setError('Registration failed. Email or username may already exist.');
     } finally {
       setLoading(false);
@@ -34,140 +35,135 @@ function Register() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#0d1117] text-[#e6edf3] flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center gap-3 mb-4">
-            <div className="bg-blue-600 p-3 rounded-xl">
-              <Code2 className="w-8 h-8 text-white" />
+          <div className="inline-flex items-center gap-3 mb-3">
+            <div className="bg-[#21262d] border border-[#30363d] p-2.5 rounded-xl">
+              <GitBranch className="w-7 h-7 text-[#58a6ff]" />
             </div>
-            <h1 className="text-3xl font-bold text-slate-900">CodeCollab</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">CollaborativeCoder</h1>
           </div>
-          <p className="text-slate-600">Create your account and start coding</p>
+          <p className="text-sm text-[#8b949e]">Create your account to start pair debugging</p>
         </div>
 
-        <div className="bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">Get Started</h2>
+        <div className="bg-[#161b22] rounded-xl border border-[#30363d] p-6 sm:p-8 shadow-2xl">
+          <h2 className="text-xl font-semibold mb-6">Create Account</h2>
 
           {error && (
-            <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
-              <p className="text-sm text-red-800">{error}</p>
+            <div className="mb-5 p-3.5 bg-[#f85149]/10 border border-[#f85149]/40 rounded-lg flex items-start gap-2.5">
+              <AlertCircle className="w-4 h-4 text-[#f85149] flex-shrink-0 mt-0.5" />
+              <p className="text-sm text-[#ff7b72]">{error}</p>
             </div>
           )}
 
-          <form onSubmit={handleRegister} className="space-y-5">
+          <form onSubmit={handleRegister} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label className="block text-xs font-medium text-[#8b949e] uppercase tracking-wider mb-1.5">
                 Username
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8b949e]" />
                 <input
                   type="text"
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="Choose a username"
+                  onChange={e => setUsername(e.target.value)}
+                  placeholder="octocat"
                   required
                   minLength={3}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#0d1117] border border-[#30363d] rounded-lg text-sm text-[#e6edf3] placeholder-[#6e7681] focus:outline-none focus:border-[#58a6ff] transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label className="block text-xs font-medium text-[#8b949e] uppercase tracking-wider mb-1.5">
                 Email Address
               </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8b949e]" />
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={e => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   required
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#0d1117] border border-[#30363d] rounded-lg text-sm text-[#e6edf3] placeholder-[#6e7681] focus:outline-none focus:border-[#58a6ff] transition-colors"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
+              <label className="block text-xs font-medium text-[#8b949e] uppercase tracking-wider mb-1.5">
                 Password
               </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8b949e]" />
                 <input
                   type="password"
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Create a strong password"
+                  onChange={e => setPassword(e.target.value)}
+                  placeholder="Minimum 6 characters"
                   required
                   minLength={6}
-                  className="w-full pl-11 pr-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
+                  className="w-full pl-10 pr-3.5 py-2.5 bg-[#0d1117] border border-[#30363d] rounded-lg text-sm text-[#e6edf3] placeholder-[#6e7681] focus:outline-none focus:border-[#58a6ff] transition-colors"
                 />
               </div>
-              <p className="mt-2 text-xs text-slate-500">
-                Minimum 6 characters required
-              </p>
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-400 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 px-4 bg-[#238636] hover:bg-[#2ea043] disabled:opacity-50 text-white text-sm font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
             >
               {loading ? (
                 <>
-                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
                   Creating Account...
                 </>
               ) : (
                 <>
-                  <UserPlus className="w-5 h-5" />
+                  <UserPlus className="w-4 h-4" />
                   Create Account
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-6 pt-6 border-t border-slate-200">
-            <div className="space-y-3">
-              <div className="flex items-start gap-2 text-xs text-slate-600">
-                <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                <span>Free forever with unlimited rooms</span>
-              </div>
-              <div className="flex items-start gap-2 text-xs text-slate-600">
-                <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                <span>Real-time collaboration features</span>
-              </div>
-              <div className="flex items-start gap-2 text-xs text-slate-600">
-                <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                <span>Support for multiple languages</span>
-              </div>
+          <div className="mt-6 pt-5 border-t border-[#30363d] space-y-2.5">
+            <div className="flex items-center gap-2 text-xs text-[#8b949e]">
+              <CheckCircle className="w-3.5 h-3.5 text-[#3fb950]" />
+              <span>Import GitHub repositories & Pull Requests</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[#8b949e]">
+              <CheckCircle className="w-3.5 h-3.5 text-[#3fb950]" />
+              <span>Real-time pair debugging & inline PR reviews</span>
+            </div>
+            <div className="flex items-center gap-2 text-xs text-[#8b949e]">
+              <CheckCircle className="w-3.5 h-3.5 text-[#3fb950]" />
+              <span>Sandboxed multi-language execution</span>
             </div>
           </div>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-slate-600">
+          <div className="mt-5 text-center">
+            <p className="text-sm text-[#8b949e]">
               Already have an account?{' '}
               <button
                 onClick={() => navigate('/login')}
-                className="text-blue-600 hover:text-blue-700 font-medium"
+                className="text-[#58a6ff] hover:underline font-medium"
               >
-                Sign in here
+                Sign in
               </button>
             </p>
           </div>
         </div>
 
-        <div className="mt-6 text-center">
+        <div className="mt-5 text-center">
           <button
             onClick={() => navigate('/')}
-            className="text-sm text-slate-600 hover:text-slate-900"
+            className="text-xs text-[#8b949e] hover:text-[#e6edf3] transition-colors"
           >
-            Back to Home
+            Back to Workspace Launcher
           </button>
         </div>
       </div>

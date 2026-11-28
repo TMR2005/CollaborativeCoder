@@ -1,3 +1,98 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  background-color: #0D0E11;
+  color: #F3F4F6;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+code,
+pre,
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0D0E11;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #272A34;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3B3F4E;
+}
+
+/* Remote collaborative cursor & selection styles in Monaco */
+.remote-cursor-line-0 { border-left: 2px solid #7C3AED !important; }
+.remote-cursor-line-1 { border-left: 2px solid #10B981 !important; }
+.remote-cursor-line-2 { border-left: 2px solid #F43F5E !important; }
+.remote-cursor-line-3 { border-left: 2px solid #38BDF8 !important; }
+.remote-cursor-line-4 { border-left: 2px solid #F59E0B !important; }
+
+.remote-selection-0 { background-color: rgba(124, 58, 237, 0.20) !important; }
+.remote-selection-1 { background-color: rgba(16, 185, 129, 0.18) !important; }
+.remote-selection-2 { background-color: rgba(244, 63, 94, 0.18) !important; }
+.remote-selection-3 { background-color: rgba(56, 189, 248, 0.18) !important; }
+.remote-selection-4 { background-color: rgba(245, 158, 11, 0.18) !important; }
+
+.remote-cursor-label-0 {
+  background-color: #7C3AED;
+  color: #F3F4F6 !important;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-left: 4px;
+}
+.remote-cursor-label-1 {
+  background-color: #10B981;
+  color: #0D0E11 !important;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-left: 4px;
+}
+.remote-cursor-label-2 {
+  background-color: #F43F5E;
+  color: #F3F4F6 !important;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-left: 4px;
+}
+.remote-cursor-label-3 {
+  background-color: #0284C7;
+  color: #F3F4F6 !important;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-left: 4px;
+}
+.remote-cursor-label-4 {
+  background-color: #D97706;
+  color: #F3F4F6 !important;
+  font-size: 10px;
+  font-weight: 600;
+  border-radius: 3px;
+  padding: 0 4px;
+  margin-left: 4px;
+}

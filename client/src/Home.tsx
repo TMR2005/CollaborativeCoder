@@ -1,216 +1,182 @@
-import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { v4 as uuidv4 } from 'uuid';
-import axios from 'axios';
-import { Code2, LogOut, Plus, ArrowRight, Clock, Users } from 'lucide-react';
-import type { UserRoomsResponse } from './types';
+import {
+  Code2,
+  GitPullRequest,
+  ArrowRight,
+  Users,
+  GitCompare,
+  Share2,
+  MousePointer2,
+  CheckCircle2,
+} from 'lucide-react';
+import { Navbar } from './components/Navbar';
 
 function Home() {
-  const [roomId, setRoomId] = useState('');
-  const [myRooms, setMyRooms] = useState<string[]>([]);
   const navigate = useNavigate();
 
-  const username = localStorage.getItem('username');
-  const userId = localStorage.getItem('userId');
-
-  useEffect(() => {
-    if (userId) {
-      axios.get<UserRoomsResponse>(`https://collaborativecoderapi.onrender.com/user-rooms/${userId}`)
-        .then(res => setMyRooms(res.data.rooms))
-        .catch(err => console.error(err));
-    }
-  }, [userId]);
-
-  const createNewRoom = () => {
-    const id = uuidv4();
-    navigate(`/editor/${id}`);
-  };
-
-  const joinRoom = () => {
-    if (!roomId.trim()) return;
-    navigate(`/editor/${roomId}`);
-  };
-
-  const logout = () => {
-    localStorage.clear();
-    navigate('/login');
-  };
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
-      <nav className="bg-white border-b border-slate-200">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center gap-3">
-              <div className="bg-blue-600 p-2 rounded-lg">
-                <Code2 className="w-6 h-6 text-white" />
-              </div>
-              <h1 className="text-xl font-bold text-slate-900">CodeCollab</h1>
-            </div>
+    <div className="min-h-screen bg-[#0D0E11] text-[#F3F4F6] font-sans">
+      <Navbar />
 
-            {username && (
-              <div className="flex items-center gap-4">
-                <div className="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-lg">
-                  <Users className="w-4 h-4 text-slate-600" />
-                  <span className="text-sm font-medium text-slate-700">{username}</span>
-                </div>
-                <button
-                  onClick={logout}
-                  className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition-colors"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Logout
-                </button>
-              </div>
-            )}
+      {/* SaaS Hero Section */}
+      <section className="relative overflow-hidden border-b border-[#272A34]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 sm:py-24 text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#7C3AED]/15 border border-[#7C3AED]/40 text-[#C4B5FD] text-xs font-medium mb-6">
+            <span>Real-Time Multiplayer IDE · Pair Coding & GitHub PR Reviews</span>
+          </div>
+
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight max-w-4xl mx-auto leading-tight mb-5">
+            One platform for{' '}
+            <span className="text-[#10B981]">live coding</span> and{' '}
+            <span className="text-[#7C3AED]">GitHub PR reviews</span>.
+          </h1>
+
+          <p className="text-base sm:text-lg text-[#9CA3AF] max-w-2xl mx-auto mb-9 leading-relaxed">
+            Switch seamlessly between a distraction-free Competitive Programming &amp; Pair Coding sandbox and a full GitHub Pull Request review workspace with live cursor presence.
+          </p>
+
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              onClick={() => navigate('/cp')}
+              className="w-full sm:w-auto px-6 py-3 bg-[#10B981] hover:bg-[#059669] text-[#0D0E11] text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              <Code2 className="w-4 h-4" />
+              Open CP &amp; Pair Coding
+              <ArrowRight className="w-4 h-4" />
+            </button>
+            <button
+              onClick={() => navigate('/github')}
+              className="w-full sm:w-auto px-6 py-3 bg-[#7C3AED] hover:bg-[#6D28D9] text-[#F3F4F6] text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              <GitPullRequest className="w-4 h-4" />
+              Open GitHub PR Reviews
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
-      </nav>
+      </section>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl font-bold text-slate-900 mb-4">
-            Code Together, Build Better
+      {/* Two Dedicated Workspaces Comparison */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-16">
+        <div className="text-center mb-10">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+            Two Purpose-Built Workspaces
           </h2>
-          <p className="text-lg text-slate-600 max-w-2xl mx-auto">
-            Real-time collaborative coding platform with instant code execution
+          <p className="text-sm text-[#9CA3AF]">
+            Use the top navigation bar anytime to switch between coding and reviewing.
           </p>
         </div>
 
-        {!username ? (
-          <div className="max-w-md mx-auto bg-white rounded-2xl shadow-lg border border-slate-200 p-8 mb-8">
-            <h3 className="text-xl font-semibold text-slate-900 mb-4 text-center">
-              Get Started
-            </h3>
-            <div className="flex flex-col gap-3">
-              <button
-                onClick={() => navigate('/login')}
-                className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors"
-              >
-                Login
-              </button>
-              <button
-                onClick={() => navigate('/register')}
-                className="w-full py-3 px-4 bg-white hover:bg-slate-50 text-slate-700 font-medium rounded-lg border-2 border-slate-200 transition-colors"
-              >
-                Create Account
-              </button>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-14">
+          <div className="bg-[#16181D] border border-[#272A34] rounded-xl p-7 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-2.5 rounded-lg bg-[#10B981]/15 border border-[#10B981]/30">
+                  <Code2 className="w-6 h-6 text-[#10B981]" />
+                </div>
+                <span className="text-xs font-mono text-[#10B981] bg-[#10B981]/10 px-2.5 py-1 rounded-full">
+                  /cp
+                </span>
+              </div>
+              <h3 className="text-xl font-bold mb-2">CP &amp; Pair Programming</h3>
+              <p className="text-sm text-[#9CA3AF] mb-5">
+                Built for technical interviews, competitive programming, and quick algorithm pair sessions.
+              </p>
+              <ul className="space-y-2.5 text-sm text-[#F3F4F6] mb-6">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+                  <span>Sandboxed execution across 8 languages with stdin/stdout</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+                  <span>Real-time execution timing and memory metrics</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#10B981]" />
+                  <span>Live collaborator cursors, selections, and room chat</span>
+                </li>
+              </ul>
             </div>
+            <button
+              onClick={() => navigate('/cp')}
+              className="w-full py-2.5 bg-[#10B981] hover:bg-[#059669] text-[#0D0E11] text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              Go to CP Workspace
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
-        ) : (
-          <div className="max-w-4xl mx-auto mb-8">
-            <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-6">
-              <div className="flex items-center gap-2 mb-4">
-                <Clock className="w-5 h-5 text-slate-600" />
-                <h3 className="text-lg font-semibold text-slate-900">Recent Rooms</h3>
-              </div>
 
-              {myRooms.length > 0 ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {myRooms.map(room => (
-                    <button
-                      key={room}
-                      onClick={() => navigate(`/editor/${room}`)}
-                      className="group p-4 bg-slate-50 hover:bg-blue-50 border-2 border-slate-200 hover:border-blue-300 rounded-xl transition-all text-left"
-                    >
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <p className="text-xs text-slate-500 mb-1">Room ID</p>
-                          <p className="font-mono text-sm font-medium text-slate-900 group-hover:text-blue-600">
-                            {room.substring(0, 8)}...
-                          </p>
-                        </div>
-                        <ArrowRight className="w-5 h-5 text-slate-400 group-hover:text-blue-600 transform group-hover:translate-x-1 transition-all" />
-                      </div>
-                    </button>
-                  ))}
+          <div className="bg-[#16181D] border border-[#272A34] rounded-xl p-7 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between mb-4">
+                <div className="p-2.5 rounded-lg bg-[#7C3AED]/15 border border-[#7C3AED]/40">
+                  <GitPullRequest className="w-6 h-6 text-[#A78BFA]" />
                 </div>
-              ) : (
-                <div className="text-center py-8 text-slate-500">
-                  <Code2 className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                  <p>No recent rooms found. Create one to get started!</p>
-                </div>
-              )}
+                <span className="text-xs font-mono text-[#C4B5FD] bg-[#7C3AED]/15 px-2.5 py-1 rounded-full">
+                  /github
+                </span>
+              </div>
+              <h3 className="text-xl font-bold mb-2">GitHub Pair Debugging &amp; PR Reviews</h3>
+              <p className="text-sm text-[#9CA3AF] mb-5">
+                Built for reviewing Pull Requests and debugging multi-file repositories together without compiler clutter.
+              </p>
+              <ul className="space-y-2.5 text-sm text-[#F3F4F6] mb-6">
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#7C3AED]" />
+                  <span>Import any GitHub repo or PR with folder-wise explorer</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#7C3AED]" />
+                  <span>Side-by-side DiffEditor &amp; clickable file:line review notes</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#7C3AED]" />
+                  <span>Export .patch, .md reports, GitHub Gists, or PR comments</span>
+                </li>
+              </ul>
             </div>
-          </div>
-        )}
-
-        <div className="max-w-2xl mx-auto">
-          <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8">
-            <h3 className="text-xl font-semibold text-slate-900 mb-6 text-center">
-              Join or Create a Room
-            </h3>
-
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-2">
-                  Room ID
-                </label>
-                <input
-                  type="text"
-                  placeholder="Enter room ID to join existing session"
-                  value={roomId}
-                  onChange={(e) => setRoomId(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && joinRoom()}
-                  className="w-full px-4 py-3 bg-slate-50 border-2 border-slate-200 rounded-lg focus:outline-none focus:border-blue-500 focus:bg-white transition-colors"
-                />
-              </div>
-
-              <button
-                onClick={joinRoom}
-                disabled={!roomId.trim()}
-                className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                Join Room
-                <ArrowRight className="w-5 h-5" />
-              </button>
-
-              <div className="relative">
-                <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-slate-200"></div>
-                </div>
-                <div className="relative flex justify-center text-sm">
-                  <span className="px-4 bg-white text-slate-500 font-medium">OR</span>
-                </div>
-              </div>
-
-              <button
-                onClick={createNewRoom}
-                className="w-full py-3 px-4 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
-              >
-                <Plus className="w-5 h-5" />
-                Create New Room
-              </button>
-            </div>
+            <button
+              onClick={() => navigate('/github')}
+              className="w-full py-2.5 bg-[#7C3AED] hover:bg-[#6D28D9] text-[#F3F4F6] text-sm font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
+            >
+              Go to GitHub Reviews
+              <ArrowRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
 
-        <div className="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
-          <div className="text-center">
-            <div className="bg-blue-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Code2 className="w-6 h-6 text-blue-600" />
-            </div>
-            <h4 className="font-semibold text-slate-900 mb-2">Multi-Language Support</h4>
-            <p className="text-sm text-slate-600">Write code in Python, C++, and more</p>
+        {/* Core Platform Capabilities */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div className="bg-[#16181D] border border-[#272A34] rounded-xl p-5">
+            <MousePointer2 className="w-5 h-5 text-[#7C3AED] mb-3" />
+            <h4 className="font-semibold text-sm mb-1">Live Cursor &amp; Hover Presence</h4>
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              See teammates&apos; colored cursors, text selections, and exact file:line location in real time.
+            </p>
           </div>
-
-          <div className="text-center">
-            <div className="bg-green-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <Users className="w-6 h-6 text-green-600" />
-            </div>
-            <h4 className="font-semibold text-slate-900 mb-2">Real-Time Collaboration</h4>
-            <p className="text-sm text-slate-600">Code together with instant sync</p>
+          <div className="bg-[#16181D] border border-[#272A34] rounded-xl p-5">
+            <GitCompare className="w-5 h-5 text-[#10B981] mb-3" />
+            <h4 className="font-semibold text-sm mb-1">Instant Diff &amp; Line Jump</h4>
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              Toggle side-by-side diffs and click any review note&apos;s file:line to jump straight to that line.
+            </p>
           </div>
-
-          <div className="text-center">
-            <div className="bg-orange-100 w-12 h-12 rounded-xl flex items-center justify-center mx-auto mb-4">
-              <ArrowRight className="w-6 h-6 text-orange-600" />
-            </div>
-            <h4 className="font-semibold text-slate-900 mb-2">Instant Execution</h4>
-            <p className="text-sm text-slate-600">Run code and see results immediately</p>
+          <div className="bg-[#16181D] border border-[#272A34] rounded-xl p-5">
+            <Users className="w-5 h-5 text-[#7C3AED] mb-3" />
+            <h4 className="font-semibold text-sm mb-1">1-Click Invite Links</h4>
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              Copy a room&apos;s direct URL or Room ID to bring multiple teammates into the same session instantly.
+            </p>
+          </div>
+          <div className="bg-[#16181D] border border-[#272A34] rounded-xl p-5">
+            <Share2 className="w-5 h-5 text-[#10B981] mb-3" />
+            <h4 className="font-semibold text-sm mb-1">GitHub Export Pipeline</h4>
+            <p className="text-xs text-[#9CA3AF] leading-relaxed">
+              Download unified patches and Markdown review reports, or push directly to GitHub Gists and PR comments.
+            </p>
           </div>
         </div>
-      </main>
+      </section>
     </div>
   );
 }
